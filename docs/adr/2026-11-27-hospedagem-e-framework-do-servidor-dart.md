@@ -13,6 +13,10 @@ Autor: Heitor (rascunho com apoio do Claude)   Aprovado por: —
 > Pesquisa feita em 2026-11-27 nas documentações oficiais (fontes no fim). Os
 > planos gratuitos mudam: reconferir antes de aceitar. O que não foi
 > verificado está marcado "a confirmar".
+>
+> Experimento curto feito em 2026-12-15, na branch `spike/dart-frog-render`
+> (descartável, não entra na main). Os resultados estão na seção "Resultado
+> do experimento" e já foram aplicados às Consequências.
 
 ## Contexto
 O ADR do servidor Dart decidiu que a lógica da fila (`fila_core`) roda num
@@ -78,17 +82,21 @@ login concentrada num middleware.
 
 **Fica mais difícil:**
 - **Espera nas demonstrações.** O primeiro acesso depois de 15 min parado
-  leva cerca de 1 min. A documentação oficial não fala do ping periódico, e a
+  leva cerca de 1 min pela documentação; no experimento, cerca de 1,5 min. A documentação oficial não fala do ping periódico, e a
   própria equipe do Render pede, no fórum da comunidade, para não manter o
   serviço acordado artificialmente. **Mitigação revista:** acordar o servidor
   cerca de 1 min antes de cada demonstração, em vez de depender do ping
   previsto no ADR do servidor Dart.
 - **Latência.** O app (Brasil) fala com o servidor (Virgínia), que fala com o
-  Supabase (São Paulo) a cada pedido. Medir no experimento; para uma fila, é
-  provável que algumas centenas de milissegundos sejam aceitáveis.
+  Supabase (São Paulo) a cada pedido. No experimento, com o servidor
+  acordado, o pedido do Brasil ao servidor levou de 0,25 a 0,35 s (mediana),
+  sem contar a ida ao banco, que ainda não foi medida. Para uma fila, parece
+  aceitável.
 - **LGPD.** Os dados passam por um servidor fora do Brasil. Com dados
-  fictícios não pesa; rever antes de qualquer dado real (RNF01), e então o
-  Cloud Run em São Paulo vira o candidato natural.
+  fictícios não pesa. O registro de decisões de 15/12 (D1, em revisão no
+  PR #30) diz que o projeto nunca usará dados reais; se for aceito, este
+  ponto deixa de pesar. Se um dia houver dado real (RNF01), o Cloud Run em
+  São Paulo vira o candidato natural.
 - **Reinícios.** O plano grátis pode reiniciar o serviço e apaga o disco. Não
   afeta o desenho, porque o servidor não guarda estado (ADR do servidor Dart).
 - **Login.** O Dart Frog não valida JWT sozinho. A documentação do Supabase
@@ -98,7 +106,9 @@ login concentrada num middleware.
   (HS256). Candidatos em Dart: `jose` (trabalha com chaves JWK e ES256) e
   `dart_jsonwebtoken` (suporta ES256; a página só mostra chaves em PEM). A
   alternativa de perguntar ao Supabase a cada pedido (`/auth/v1/user`) é mais
-  simples, mas mais lenta, ainda mais com o servidor nos EUA.
+  simples, mas mais lenta, ainda mais com o servidor nos EUA. **No
+  experimento, o `jose` funcionou** com a chave pública do JWKS, sem
+  conversão para PEM; ver "Resultado do experimento".
 - **Plano grátis do Render:** 750 h por mês valem para o workspace inteiro.
   Um segundo serviço grátis dividiria essas horas.
 
@@ -106,19 +116,38 @@ login concentrada num middleware.
 documentação após as ADRs" (#28). Se este ADR for aceito, acrescentar lá
 "hospedado no Render, com Dart Frog". Só um humano muda o AGENTS.md.
 
-## Antes de aceitar (experimento curto, branch `spike/*`)
-- Publicar um "olá mundo" do Dart Frog no Render grátis via Docker. A
-  documentação não diz explicitamente se serviços Docker entram no plano
-  grátis (**a confirmar**).
-- Ver no painel do Supabase se o projeto já usa chaves assimétricas.
-- Validar um token do Supabase no servidor com `jose` ou `dart_jsonwebtoken`
-  e escolher um dos dois.
-- Medir o tempo de um pedido completo (app → servidor → Supabase) e a espera
-  ao acordar.
+## Resultado do experimento (2026-12-15)
+Branch `spike/dart-frog-render`, pasta `app/servidor_spike` (descartável).
+Servidor Dart Frog com três rotas: saúde, uma demonstração do `fila_core` com
+pacientes fictícios e uma rota protegida por token do Supabase. Publicado no
+Render grátis (Docker, Virgínia), com um projeto Supabase grátis de teste em
+São Paulo. Medições feitas do Brasil, uma vez só; são ordem de grandeza.
+
+| Verificação | Resultado |
+|---|---|
+| O plano grátis do Render aceita Docker | Sim: o serviço foi criado como Docker no plano grátis, sem cartão |
+| Dart Frog com `fila_core` (dependência por caminho) monta e roda | Sim: o `dart_frog build` leva o `fila_core` junto; build de cerca de 1 min no Render, sem ajustes |
+| `fila_core` no servidor | Sim: a rota de demonstração devolveu a ordem esperada da `RegraPrioridadeLegal` |
+| Latência com o servidor acordado (sem banco) | Mediana de 0,26 s (saúde) e 0,34 s (demonstração da fila), em 10 pedidos cada |
+| Espera ao acordar, depois de 15 min parado | Cerca de 1,5 min (medido pelo Heitor) |
+| Chaves do Supabase | Projeto novo já vem com chave assimétrica ES256 no JWKS |
+| Validar o token no servidor | Funciona com `jose` 0.3.8, pela chave pública do JWKS. Primeiro pedido 943 ms (inclui buscar a chave); os seguintes, de 248 a 275 ms, com 9 ms para conferir a assinatura (a chave fica guardada na memória) |
+| Tokens inválidos | Recusados (401): um token malformado e outro assinado com HS256 e segredo inventado |
+
+**Escolha que o experimento resolve:** `jose` para validar o token (lê o JWKS
+direto; `dart_jsonwebtoken` não foi testado).
+
+**Não verificado no experimento:**
+- A ida do servidor ao banco do Supabase (ler e gravar a fila): ainda não há
+  tabelas. A latência real de um pedido completo será maior que a medida.
+- Os limites do plano grátis (750 h por mês, 0,1 CPU, 512 MB) não foram
+  reconferidos na documentação; só se viu que o serviço roda.
+- O Starter Tier e a cota do Cloud Run em São Paulo (plano B) seguem como
+  estavam.
 
 ## Perguntas em aberto
-- A espera de cerca de 1 min ao acordar é aceitável nas demonstrações, com a
-  mitigação de acordar antes?
+- A espera de cerca de 1,5 min ao acordar é aceitável nas demonstrações, com
+  a mitigação de acordar antes?
 - O Starter Tier do Google aceita um container nosso, e em que região? Só
   importa se o Render atrapalhar.
 - A cota gratuita do Cloud Run vale na região de São Paulo? Não foi possível
