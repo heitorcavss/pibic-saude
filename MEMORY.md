@@ -113,9 +113,16 @@ Curto e curado. Atualize só via PR. Detalhes ficam nos links.
 
 ## Propostas abertas
 - ADR "Hospedagem e framework do servidor Dart" (Proposto): Render grátis em
-  Docker, região Virgínia, com Dart Frog; Cloud Run como plano B. Falta um
-  experimento curto antes de aceitar. Ver
+  Docker, região Virgínia, com Dart Frog; Cloud Run como plano B. Escolhido
+  pelo Heitor em 2026-12-15 (D10). Experimento feito em 2026-12-15 (branch
+  spike/dart-frog-render): Docker roda no plano grátis, o `fila_core` sobe
+  junto, ~0,3 s por pedido com o servidor acordado, cerca de 1,5 min para
+  acordar, token do Supabase validado no servidor com `jose` (ES256). Falta
+  o aceite da dupla. Ver
   docs/adr/2026-11-27-hospedagem-e-framework-do-servidor-dart.md.
+- Recursos de teste do spike, nas contas do Heitor: serviço
+  `servidor-spike-pibic` no Render e projeto `pibic-fila-spike` no Supabase
+  (ambos grátis, só dados fictícios). Apagar ou reaproveitar depois do aceite.
 
 ## Pendências e dúvidas
 - Alguém tem conta Apple Developer (paga) para o push no iOS? Sem ela, o push
@@ -131,8 +138,9 @@ Curto e curado. Atualize só via PR. Detalhes ficam nos links.
 - `chamarProximo` tira o paciente da fila na hora da chamada, mas o RF27 prevê
   3 chamadas sem resposta antes da falta: chamar e iniciar o atendimento são
   coisas diferentes? Depende da P5 e da pergunta 8.
-- Hospedagem e framework do servidor Dart: proposta aberta (Render + Dart
-  Frog), ver "Propostas abertas". Até ser aceita, segue a definir.
+- Hospedagem e framework do servidor Dart: proposta (Render + Dart Frog)
+  testada no experimento, aguardando o aceite da dupla; ver "Propostas
+  abertas". Até ser aceita, segue a definir.
 - Antes de usar qualquer dataset público, checar licença e LGPD. Links
   levantados: docs/pesquisa/2026-11-17-links-datasets-simulacao-filas.md.
 - Respondidas pela visita (ver requisitos.md): o risco é atribuído na triagem;
