@@ -1,0 +1,6 @@
+# SPIKE: arquivos que não entram no build do servidor_spike (contexto = app/).
+**/.dart_tool
+**/build
+**/.dart_frog
+**/.idea
+**/.vscode

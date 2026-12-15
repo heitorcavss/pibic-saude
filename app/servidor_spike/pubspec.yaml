@@ -1,0 +1,19 @@
+name: servidor_spike
+description: >-
+  SPIKE descartável: testa se um servidor Dart Frog que usa o fila_core roda
+  no Render grátis (Docker) e valida tokens do Supabase. Não entra na main.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  dart_frog: ^1.1.0
+  fila_core:
+    path: ../fila_core
+  jose: ^0.3.4
+
+dev_dependencies:
+  dart_frog_lint: ^0.1.0
+  test: ^1.0.0
