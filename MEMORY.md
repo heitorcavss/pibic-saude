@@ -122,7 +122,9 @@ Curto e curado. Atualize só via PR. Detalhes ficam nos links.
   docs/adr/2026-11-27-hospedagem-e-framework-do-servidor-dart.md.
 - Recursos de teste do spike, nas contas do Heitor: serviço
   `servidor-spike-pibic` no Render e projeto `pibic-fila-spike` no Supabase
-  (ambos grátis, só dados fictícios). Apagar ou reaproveitar depois do aceite.
+  (ambos grátis). Desligados em 2026-12-15: o serviço está suspenso e o
+  projeto, pausado. Apagar de vez nos painéis, ou retomar se servirem de
+  novo.
 
 ## Pendências e dúvidas
 - Alguém tem conta Apple Developer (paga) para o push no iOS? Sem ela, o push
