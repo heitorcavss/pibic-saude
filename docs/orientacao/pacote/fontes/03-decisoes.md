@@ -1,0 +1,15 @@
+---
+title: "Decisões de tecnologia"
+---
+
+::: nota
+**Situação:** quatro decisões foram aprovadas e uma está apenas proposta. O que ainda falta decidir é onde o servidor da fila ficará hospedado e com qual framework.
+:::
+
+| Tema | O que foi decidido | Por quê | Situação |
+|------------|-------------------------------|-------------------------------------------|--------------|
+| Aplicativo móvel | Flutter (linguagem Dart), com um só código para Android e iOS. | Descartados React Native (exigiria aprender outro ecossistema), apps nativos separados (dobrariam o trabalho de uma equipe de duas pessoas) e aplicativo web (as notificações com o app fechado são mais limitadas, e elas são um requisito central). O teste feito foi só na web; Android ainda não foi validado. | Aceita |
+| Banco, login, tempo real e notificações | Supabase (banco Postgres, login, tempo real e regras de acesso) e FCM para as notificações, disparadas por um aviso do banco e por uma função na nuvem (Edge Function). | Descartados o Firebase (banco sem estrutura relacional, e sem funções na nuvem no plano gratuito, o que exigiria um servidor à parte para as notificações) e um backend próprio em Python (a hospedagem gratuita atrapalha demonstrações, e a equipe teria de manter a infraestrutura). Risco conhecido: o projeto gratuito do Supabase pausa após 1 semana sem uso. | Aceita |
+| Servidor para a lógica da fila | O núcleo da fila (`fila_core`) roda num servidor Dart próprio. A cada pedido, o servidor lê o Supabase, monta a fila, calcula a ordem e grava. O Supabase segue com banco, login, regras de acesso, tempo real e notificações. Esta decisão complementa a anterior. | A regra da fila é o centro da pesquisa: fica em Dart, testável sem banco, com uma linguagem só no app e no servidor. Foram avaliadas cinco alternativas, entre elas rodar a regra no app (cada aparelho poderia chegar a uma ordem diferente), escrevê-la em SQL no banco ou descartar o núcleo. O custo é hospedar um servidor, proteger a chave de administrador do Supabase e validar o login do usuário. | Aceita. Hospedagem e framework a definir pela equipe |
+| Etapas e estados do paciente | Registro único por paciente, com cinco estados: aguardando triagem, em triagem, aguardando consulta, em consulta e falta. Uma fila por etapa: triagem por ordem de chegada e consulta por risco, com desempate por chegada. | Trocar uma regra de ordem não mexe nas etapas, e mudar os estados não mexe no núcleo, o que facilita desfazer. As duas regras de ordem são de trabalho, só para poder testar; a ordem real da unidade segue em aberto. | Aceita |
+| Hospedagem e framework do servidor | Proposta: Render (plano gratuito, com o servidor empacotado em Docker) e o framework Dart Frog, com o Google Cloud Run como plano B. | Mantém o custo zero, sem cartão, e o Docker permite trocar de hospedagem depois. Limites conhecidos do Render gratuito: o servidor dorme após 15 minutos parado e leva cerca de 1 minuto para acordar, e não há região no Brasil. O Cloud Run tem região em São Paulo, mas exige cartão de cobrança. | Proposta, ainda não aceita |
