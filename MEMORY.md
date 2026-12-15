@@ -2,6 +2,30 @@
 
 Curto e curado. Atualize só via PR. Detalhes ficam nos links.
 
+## Decisões de 15/12/2026 (Miguel): LEIA PRIMEIRO
+Em 15/12/2026 o Miguel revisou os resumos para as orientadoras e retirou
+dúvidas que **mudam o projeto**. Quem for ler isto para o Heitor deve
+explicar cada ponto abaixo. Detalhes, fontes e onde o repositório ainda diz o
+contrário: `docs/orientacao/registro-de-decisoes.md`.
+- Sem dados reais nem pacientes reais, nunca. Nenhum texto pode presumir uso
+  real (cliente, implantação, comitê de ética, TCLE). Sai a premissa P7.
+- Não haverá segunda visita nem nova observação. P1 a P6 só se validam por
+  pesquisa e com a orientadora.
+- gov.br fora do protótipo (recomendação futura). Push validado só no Android.
+- Escopo do UML deixou de ser pergunta; a UML continua prevista e será feita.
+- Papel de administrador: dúvida retirada; não comunicar à orientadora.
+- Custo zero: retirado como pergunta, **continua sendo regra** (RNF04).
+- Fim da consulta (RF24) segue aberto tecnicamente; só deixou de ser pergunta.
+- Única dúvida com a orientação: ordem de atendimento (risco x prioridade
+  legal, critério oficial) e quem opera o painel.
+- Hospedagem e framework seguem "a definir pela equipe" (ADR Proposto; a
+  revisão é do Heitor).
+- Os pontos antigos abaixo que dizem o contrário estão marcados "(superado
+  em 15/12)". Os textos de requisitos e ADRs ainda não foram ajustados.
+- Resumos para as orientadoras e pacote de documentação: `docs/orientacao/`.
+  Os Docs editáveis e as pastas do Drive são a fonte; o repositório guarda
+  uma cópia.
+
 ## Agora
 - Fase: requisitos e modelagem (cronograma: nov/2026–fev/2027).
 - Sprint atual: —
@@ -15,7 +39,8 @@ Curto e curado. Atualize só via PR. Detalhes ficam nos links.
   "Unidade visitada" abaixo.
 - Em andamento: confirmar o app em Android.
 - Concluído: requisitos reescritos com a visita (issue #12, PR #18, mergeado);
-  as premissas P1 a P7 não foram validadas com a unidade.
+  as premissas P1 a P7 não foram validadas com a unidade (P7 superada em
+  15/12: sem dados reais; sem nova observação).
 - Em andamento: modelagem inicial (issue #12, PR #20, em rascunho). Ver
   "Modelagem" abaixo.
 - Concluído: documentação atualizada após os ADRs do servidor Dart e das
@@ -96,7 +121,8 @@ Curto e curado. Atualize só via PR. Detalhes ficam nos links.
   (Estável, vêm dos ADRs aceitos) e estados do paciente (Provisório: baseado
   em uma visita e sem validação com a unidade).
 - Ainda não existem: casos de uso, classes e sequência (cronograma: jan/2027).
-  O escopo do UML depende da resposta da orientadora (issue #13).
+  O escopo do UML deixou de ser pergunta à orientadora (superado em 15/12;
+  a UML continua prevista).
 
 ## Decisões vigentes (ADRs aceitos)
 - Flutter (Dart) como plataforma mobile: docs/adr/2026-11-16-escolha-do-flutter.md.
@@ -118,13 +144,13 @@ Curto e curado. Atualize só via PR. Detalhes ficam nos links.
   docs/adr/2026-11-27-hospedagem-e-framework-do-servidor-dart.md.
 
 ## Pendências e dúvidas
-- Alguém tem conta Apple Developer (paga) para o push no iOS? Sem ela, o push
-  só é validado no Android.
+- Push no iOS: superado em 15/12. O push é validado só no Android; iOS exigiria
+  conta Apple Developer paga e fica sem validação.
 - O projeto gratuito do Supabase pausa após 1 semana sem uso: confirmar o
   ping e planejar as demonstrações.
 - Reconferir os limites do plano gratuito do Supabase (inclusive se as
   mensagens do Realtime contam por aparelho conectado) e os termos de dados
-  frente à LGPD, antes de usar dados reais.
+  frente à LGPD (superado em 15/12: não haverá dados reais; só fictícios).
 - Confirmar o app em Android (emulador ou aparelho): o spike foi só web.
 - Migrar ou não para o pacote material_ui (aviso de obsolescência do
   material.dart no Flutter 3.50).
@@ -146,16 +172,17 @@ Curto e curado. Atualize só via PR. Detalhes ficam nos links.
 - Tempo de espera: caminho mantido (faixa, valor inicial por etapa, depois a
   média real). A unidade não registra o fim da consulta; decidir como o app
   marca esse fim (RF24).
-- Como o paciente se identifica no app: decisão da dupla (gov.br é a issue
-  #19).
+- Como o paciente se identifica no app: gov.br fora do protótipo (superado
+  em 15/12; recomendação futura). Cadastro simples com dados fictícios ou
+  acesso anônimo por código.
 - Local de atendimento: o que vimos coincide com a opção A (fila única, o
   consultório só na chamada). Decisão da dupla.
-- Quem é o "cliente" que autoriza o app e a exibição do nome? Perguntar à
-  orientadora (premissa P7, issue #19).
+- Quem é o "cliente" que autoriza o app? Superado em 15/12: não haverá uso
+  real, então a premissa P7 saiu.
 - Quem opera o painel e avança a fila (recepção, triagem ou médico)? Não foi
   visto (pergunta 8 em requisitos.md).
-- Uma segunda observação, sem perguntar à unidade, fecharia P1, P3 e P5 e a
-  etapa que limita o fluxo. Depende de a unidade permitir.
+- Segunda observação: superado em 15/12. Não haverá nova visita; P1, P3 e P5
+  ficam como hipótese até haver pesquisa ou resposta da orientadora.
 - Fontes de pesquisa das premissas: conferidas nos textos originais em
   2026-11-23. Sem conferir: o manual da UPA 24h do Ministério da Saúde (leitura
   parcial), o Estatuto da Pessoa Idosa além do art. 39 e a fonte oficial do
@@ -173,7 +200,8 @@ Curto e curado. Atualize só via PR. Detalhes ficam nos links.
   foi visto.
 - Administrador: quem configura a unidade e as regras. A confirmar quem
   exerce esse papel.
-  Decisão da dupla em 24/11; difere do projeto oficial (seção 8), a comunicar à orientadora.
+  Decisão da dupla em 24/11; difere do projeto oficial (seção 8). Em 15/12 o
+  Miguel retirou a dúvida: não é preciso comunicar à orientadora.
 - Fator de risco: grau de prioridade atribuído na triagem, em cor; define a
   ordem na fila de atendimento (HIPÓTESE, P3).
 - Falta: paciente que não responde a 3 chamadas. Que a fila ande sem ele é
